@@ -85,6 +85,10 @@ body{font-family:'Calibri',system-ui,sans-serif;font-size:19px;background:#0d1b2
   .data-table th,.data-table td{font-size:.7rem;padding:5px 6px;}
   div[style*="grid-template-columns:1fr 1fr"]{display:block!important;}
   div[style*="grid-template-columns:1fr 1fr"] > div{margin-bottom:10px;}
+  /* Top 5 mobile */
+  .t5-mob-hide{display:none;}
+  .t5note{font-size:.82rem!important;line-height:1.75!important;margin-bottom:8px!important;}
+  #t5Notes{padding:12px;}
 }
 </style>
 </head>
@@ -528,22 +532,22 @@ body{font-family:'Calibri',system-ui,sans-serif;font-size:19px;background:#0d1b2
       </div>
     </div>
     <div class="sub" id="top5Sub">Top 5 by views, excl. viral. Sorted highest first.</div>
-    <div style="overflow-x:auto;">
-      <table class="data-table"><thead><tr>
-        <th>#</th><th>Date</th><th>Day</th><th>Time</th><th>Format</th><th>Category</th><th>Description</th><th>Hashtags</th>
-        <th class="nr">Views</th><th class="nr">Reach</th><th class="nr">Likes</th>
-        <th class="nr">Cmt</th><th class="nr">Shares</th><th class="nr">Saves</th><th class="nr">Follows</th><th class="nr">ER%</th>
-      </tr></thead><tbody id="t5Body"></tbody></table>
-    </div>
-    <div style="margin-top:16px;padding:12px 16px;background:#0d1b2a;border-radius:6px;border-left:3px solid #3d5a66;">
+    <div id="t5Notes" style="margin:12px 0 14px;padding:12px 16px;background:#0d1b2a;border-radius:6px;border-left:3px solid #3d5a66;">
       <div style="font-size:.68rem;font-weight:700;color:#526D72;text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px;">Notes</div>
       <ul style="margin:0;padding-left:16px;list-style:disc;">
-        <li style="font-size:.72rem;color:#c8d8e2;line-height:1.7;margin-bottom:4px;">n=93, Nov 24, "Altamar 65. A bespoke center console sportfish from PT Yacht Design." Appears in four of the five metric lists: Views #3, Saves #1, Likes #3, Shares #1. That breadth of performance is unusual for a carousel and signals this was an exceptionally strong post across the board.</li>
-        <li style="font-size:.72rem;color:#c8d8e2;line-height:1.7;margin-bottom:4px;">n=43, Jun 30, "Luke approves ship it." Also appears in four lists: Views #5, Likes #2, Shares #5, Follows #4. One of the most consistently high-performing posts in the dataset.</li>
-        <li style="font-size:.72rem;color:#c8d8e2;line-height:1.7;margin-bottom:4px;">n=90, Nov 18, "From digital design to physical form, the CNC machining process." Leads in follows (#1, 44) and ties for #3 in saves (26). Strongest new-follower acquisition post in the dataset.</li>
-        <li style="font-size:.72rem;color:#c8d8e2;line-height:1.7;margin-bottom:4px;">n=88, Nov 10, "Brett takes us through the origin and future of ProtoTech." Appears in three lists: Likes #5, Shares #4, Follows #2. Performs across the engagement metrics that reflect audience investment rather than passive views.</li>
-        <li style="font-size:.72rem;color:#c8d8e2;line-height:1.7;">n=69, Sep 1, "Stay tuned to follow the build progress of this Savage 35." Leads in views (10,693) but only appears in one other list (Likes #4). High reach, relatively lower conversion to saves, shares, or follows.</li>
+        <li class="t5note">n=93, Nov 24, "Altamar 65. A bespoke center console sportfish from PT Yacht Design." Appears in four of the five metric lists: Views #3, Saves #1, Likes #3, Shares #1. That breadth of performance is unusual for a carousel and signals this was an exceptionally strong post across the board.</li>
+        <li class="t5note">n=43, Jun 30, "Luke approves ship it." Also appears in four lists: Views #5, Likes #2, Shares #5, Follows #4. One of the most consistently high-performing posts in the dataset.</li>
+        <li class="t5note">n=90, Nov 18, "From digital design to physical form, the CNC machining process." Leads in follows (#1, 44) and ties for #3 in saves (26). Strongest new-follower acquisition post in the dataset.</li>
+        <li class="t5note">n=88, Nov 10, "Brett takes us through the origin and future of ProtoTech." Appears in three lists: Likes #5, Shares #4, Follows #2. Performs across the engagement metrics that reflect audience investment rather than passive views.</li>
+        <li class="t5note">n=69, Sep 1, "Stay tuned to follow the build progress of this Savage 35." Leads in views (10,693) but only appears in one other list (Likes #4). High reach, relatively lower conversion to saves, shares, or follows.</li>
       </ul>
+    </div>
+    <div style="overflow-x:auto;-webkit-overflow-scrolling:touch;">
+      <table class="data-table"><thead><tr>
+        <th>#</th><th>Date</th><th class="t5-mob-hide">Day</th><th class="t5-mob-hide">Time</th><th>Format</th><th class="t5-mob-hide">Category</th><th>Description</th><th class="t5-mob-hide">Hashtags</th>
+        <th class="nr">Views</th><th class="nr t5-mob-hide">Reach</th><th class="nr">Likes</th>
+        <th class="nr t5-mob-hide">Cmt</th><th class="nr">Shares</th><th class="nr">Saves</th><th class="nr">Follows</th><th class="nr">ER%</th>
+      </tr></thead><tbody id="t5Body"></tbody></table>
     </div>
   </div>
 </div>
@@ -1289,13 +1293,13 @@ function buildTop5(posts){
     const erCell = t5Metric==='er'      ? `<b style="color:#c9a84c">${er}%</b>` : `${er}%`;
     body.innerHTML+=`<tr${cls}><td><b style="color:#526D72">#${p.n}</b></td>
       <td style="white-space:nowrap">${p.date}</td>
-      <td style="font-size:.72rem;white-space:nowrap">${dayStr}</td>
-      <td style="font-size:.72rem;white-space:nowrap">${timeStr}</td>
-      <td>${p.format}</td><td style="font-size:.68rem">${p.category}</td>
+      <td class="t5-mob-hide" style="font-size:.72rem;white-space:nowrap">${dayStr}</td>
+      <td class="t5-mob-hide" style="font-size:.72rem;white-space:nowrap">${timeStr}</td>
+      <td>${p.format}</td><td class="t5-mob-hide" style="font-size:.68rem">${p.category}</td>
       <td style="max-width:160px;font-size:.7rem">${p.caption}${vb}</td>
-      <td style="max-width:200px">${tagsHtml}</td>
-      <td class="nr">${vCell}</td><td class="nr">${rCell}</td>
-      <td class="nr">${lCell}</td><td class="nr">${cCell}</td><td class="nr">${shCell}</td>
+      <td class="t5-mob-hide" style="max-width:200px">${tagsHtml}</td>
+      <td class="nr">${vCell}</td><td class="nr t5-mob-hide">${rCell}</td>
+      <td class="nr">${lCell}</td><td class="nr t5-mob-hide">${cCell}</td><td class="nr">${shCell}</td>
       <td class="nr">${svCell}</td><td class="nr">${foCell}</td><td class="nr">${erCell}</td></tr>`;
   });
 }

@@ -524,6 +524,7 @@ body{font-family:'Calibri',system-ui,sans-serif;font-size:19px;background:#0d1b2
         <button class="dr-btn"        id="t5-likes"   onclick="setT5Metric('likes',this)">Likes</button>
         <button class="dr-btn"        id="t5-shares"  onclick="setT5Metric('shares',this)">Shares</button>
         <button class="dr-btn"        id="t5-follows" onclick="setT5Metric('follows',this)">Follows</button>
+        <button class="dr-btn"        id="t5-er"      onclick="setT5Metric('er',this)">ER%</button>
       </div>
     </div>
     <div class="sub" id="top5Sub">Top 5 by views, excl. viral. Sorted highest first.</div>
@@ -533,6 +534,16 @@ body{font-family:'Calibri',system-ui,sans-serif;font-size:19px;background:#0d1b2
         <th class="nr">Views</th><th class="nr">Reach</th><th class="nr">Likes</th>
         <th class="nr">Cmt</th><th class="nr">Shares</th><th class="nr">Saves</th><th class="nr">Follows</th><th class="nr">ER%</th>
       </tr></thead><tbody id="t5Body"></tbody></table>
+    </div>
+    <div style="margin-top:16px;padding:12px 16px;background:#0d1b2a;border-radius:6px;border-left:3px solid #3d5a66;">
+      <div style="font-size:.68rem;font-weight:700;color:#526D72;text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px;">Notes</div>
+      <ul style="margin:0;padding-left:16px;list-style:disc;">
+        <li style="font-size:.72rem;color:#c8d8e2;line-height:1.7;margin-bottom:4px;">n=93 (Altamar 65 carousel, Nov 24) appears in four of the five metric lists: Views #3, Saves #1, Likes #3, Shares #1. That breadth of performance is unusual for a carousel and signals this was an exceptionally strong post across the board.</li>
+        <li style="font-size:.72rem;color:#c8d8e2;line-height:1.7;margin-bottom:4px;">n=43 (Luke approves ship it, Jun 30) also appears in four lists: Views #5, Likes #2, Shares #5, Follows #4. One of the most consistently high-performing posts in the dataset.</li>
+        <li style="font-size:.72rem;color:#c8d8e2;line-height:1.7;margin-bottom:4px;">n=90 (CNC reel, Nov 18) leads in follows (#1, 44) and ties for #3 in saves (26). Strongest new-follower acquisition post in the dataset.</li>
+        <li style="font-size:.72rem;color:#c8d8e2;line-height:1.7;margin-bottom:4px;">n=88 (Brett origin story reel, Nov 10) appears in three lists: Likes #5, Shares #4, Follows #2. Performs across the engagement metrics that reflect audience investment rather than passive views.</li>
+        <li style="font-size:.72rem;color:#c8d8e2;line-height:1.7;">n=69 (Composite/Lam reel, Sep 1) leads in views (10,693) but only appears in one other list (Likes #4). High reach, relatively lower conversion to saves, shares, or follows.</li>
+      </ul>
     </div>
   </div>
 </div>
@@ -1244,9 +1255,10 @@ function updateKPIs(posts){
 
 // ── TOP 5 ──────────────────────────────────────────────────
 function buildTop5(posts){
-  const metricLabels={views:'Views',saves:'Saves',likes:'Likes',shares:'Shares',follows:'Follows Gained'};
+  const metricLabels={views:'Views',saves:'Saves',likes:'Likes',shares:'Shares',follows:'Follows Gained',er:'ER%'};
+  const erVal = p => p.reach>0 ? ((p.likes+p.comments+p.shares+p.saves+p.follows)/p.reach)*100 : 0;
   let pool = t5VOn ? [...posts] : posts.filter(p=>!p.viral);
-  const sorted = [...pool].sort((a,b)=>(b[t5Metric]||0)-(a[t5Metric]||0)).slice(0,5);
+  const sorted = [...pool].sort((a,b)=> t5Metric==='er' ? erVal(b)-erVal(a) : (b[t5Metric]||0)-(a[t5Metric]||0)).slice(0,5);
   const label = RANGE_LABELS[currentRange]||currentRange;
   document.getElementById('top5Title').textContent = 'Top 5 Posts: '+label;
   document.getElementById('top5Sub').textContent = 'Top 5 by '+metricLabels[t5Metric].toLowerCase()+(t5VOn?'':', excl. viral')+'. Sorted highest first.';
@@ -1266,15 +1278,15 @@ function buildTop5(posts){
     }).join('');
     const dayStr=POSTDAYS[p.n]||'';
     const timeStr=POSTTIMES[p.n]||'';
-    const metricVal = (p[t5Metric]||0).toLocaleString();
     // highlight the sorted column value
-    const vCell = t5Metric==='views'  ? `<b style="color:#c9a84c">${p.views.toLocaleString()}</b>` : `<b>${p.views.toLocaleString()}</b>`;
-    const rCell = p.reach.toLocaleString();
-    const lCell = t5Metric==='likes'  ? `<b style="color:#c9a84c">${p.likes}</b>` : p.likes;
-    const cCell = p.comments;
+    const vCell  = t5Metric==='views'   ? `<b style="color:#c9a84c">${p.views.toLocaleString()}</b>` : `<b>${p.views.toLocaleString()}</b>`;
+    const rCell  = p.reach.toLocaleString();
+    const lCell  = t5Metric==='likes'   ? `<b style="color:#c9a84c">${p.likes}</b>` : p.likes;
+    const cCell  = p.comments;
     const shCell = t5Metric==='shares'  ? `<b style="color:#c9a84c">${p.shares}</b>` : p.shares;
     const svCell = t5Metric==='saves'   ? `<b style="color:#c9a84c">${p.saves}</b>` : p.saves;
     const foCell = t5Metric==='follows' ? `<b style="color:#c9a84c">${p.follows}</b>` : p.follows;
+    const erCell = t5Metric==='er'      ? `<b style="color:#c9a84c">${er}%</b>` : `${er}%`;
     body.innerHTML+=`<tr${cls}><td><b style="color:#526D72">#${p.n}</b></td>
       <td style="white-space:nowrap">${p.date}</td>
       <td style="font-size:.72rem;white-space:nowrap">${dayStr}</td>
@@ -1284,7 +1296,7 @@ function buildTop5(posts){
       <td style="max-width:200px">${tagsHtml}</td>
       <td class="nr">${vCell}</td><td class="nr">${rCell}</td>
       <td class="nr">${lCell}</td><td class="nr">${cCell}</td><td class="nr">${shCell}</td>
-      <td class="nr">${svCell}</td><td class="nr">${foCell}</td><td class="nr">${er}%</td></tr>`;
+      <td class="nr">${svCell}</td><td class="nr">${foCell}</td><td class="nr">${erCell}</td></tr>`;
   });
 }
 function toggleT5V(){

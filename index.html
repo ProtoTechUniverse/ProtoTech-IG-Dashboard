@@ -104,6 +104,7 @@ body{font-family:'Calibri',system-ui,sans-serif;font-size:19px;background:#0d1b2
   <div class="tab" onclick="sv('music',this)">Music</div>
   <div class="tab" onclick="sv('details',this)">Hashtags</div>
   <div class="tab" onclick="sv('posts',this)">All Posts</div>
+  <div class="tab" onclick="sv('top5',this)">Top 5</div>
   <div class="tab tab-insights" onclick="sv('insights',this)">Insights</div>
 </div>
 <div class="dr-bar">
@@ -508,6 +509,34 @@ body{font-family:'Calibri',system-ui,sans-serif;font-size:19px;background:#0d1b2
   </div>
 </div>
 
+<!-- TOP 5 -->
+<div id="view-top5" class="view">
+  <div class="chart-box">
+    <h3 id="top5Title">Top 5 Posts</h3>
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px;">
+      <div class="toggle-row" style="margin:0;">
+        <span class="tlabel">Include viral post</span>
+        <button class="toggle" id="t5vtog" onclick="toggleT5V()"></button>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button class="dr-btn active" id="t5-views"   onclick="setT5Metric('views',this)">Views</button>
+        <button class="dr-btn"        id="t5-saves"   onclick="setT5Metric('saves',this)">Saves</button>
+        <button class="dr-btn"        id="t5-likes"   onclick="setT5Metric('likes',this)">Likes</button>
+        <button class="dr-btn"        id="t5-shares"  onclick="setT5Metric('shares',this)">Shares</button>
+        <button class="dr-btn"        id="t5-follows" onclick="setT5Metric('follows',this)">Follows</button>
+      </div>
+    </div>
+    <div class="sub" id="top5Sub">Top 5 by views, excl. viral. Sorted highest first.</div>
+    <div style="overflow-x:auto;">
+      <table class="data-table"><thead><tr>
+        <th>#</th><th>Date</th><th>Day</th><th>Time</th><th>Format</th><th>Category</th><th>Description</th><th>Hashtags</th>
+        <th class="nr">Views</th><th class="nr">Reach</th><th class="nr">Likes</th>
+        <th class="nr">Cmt</th><th class="nr">Shares</th><th class="nr">Saves</th><th class="nr">Follows</th><th class="nr">ER%</th>
+      </tr></thead><tbody id="t5Body"></tbody></table>
+    </div>
+  </div>
+</div>
+
 <!-- INSIGHTS -->
 <div id="view-insights" class="view">
 
@@ -857,7 +886,7 @@ Chart.defaults.font.family="'Segoe UI',system-ui,sans-serif";
 Chart.defaults.font.size=11;
 
 // ── STATE ──────────────────────────────────────────────────
-let currentRange='all', vOn=true, tdVOn=false, b2bVOn=false;
+let currentRange='all', vOn=true, tdVOn=false, b2bVOn=false, t5VOn=false, t5Metric='views';
 const charts={};
 const TODAY=new Date();
 
@@ -1213,6 +1242,63 @@ function updateKPIs(posts){
   document.getElementById('sig-shares-sub').innerHTML='Peer-to-peer amplification<br>'+k.avgShares+' avg/post excl. viral';
 }
 
+// ── TOP 5 ──────────────────────────────────────────────────
+function buildTop5(posts){
+  const metricLabels={views:'Views',saves:'Saves',likes:'Likes',shares:'Shares',follows:'Follows Gained'};
+  let pool = t5VOn ? [...posts] : posts.filter(p=>!p.viral);
+  const sorted = [...pool].sort((a,b)=>(b[t5Metric]||0)-(a[t5Metric]||0)).slice(0,5);
+  const label = RANGE_LABELS[currentRange]||currentRange;
+  document.getElementById('top5Title').textContent = 'Top 5 Posts: '+label;
+  document.getElementById('top5Sub').textContent = 'Top 5 by '+metricLabels[t5Metric].toLowerCase()+(t5VOn?'':', excl. viral')+'. Sorted highest first.';
+  const body = document.getElementById('t5Body');
+  body.innerHTML='';
+  const flagged=["#qualitycontrol","#behindthescenes","#manufacturingexcellence","#boatsofinstagram"];
+  sorted.forEach(p=>{
+    const er=p.reach>0?(((p.likes+p.comments+p.shares+p.saves+p.follows)/p.reach)*100).toFixed(1):'0.0';
+    const cls=p.viral?' class="vrow"':'';
+    const vb=p.viral?'<span class="vbadge">VIRAL</span>':'';
+    const tagArr=TAGS[p.n]||[];
+    const violation=(tagArr.includes("#boatbuilder")&&tagArr.includes("#boatbuilding"));
+    const tagsHtml=tagArr.length===0?'<span style="color:#3d5a66;font-size:.62rem">none</span>':tagArr.map(t=>{
+      const lc=t.toLowerCase();
+      const bad=flagged.includes(lc)||(violation&&(lc==='#boatbuilder'||lc==='#boatbuilding'));
+      return `<span style="font-size:.6rem;padding:1px 4px;border-radius:3px;margin:1px;display:inline-block;background:${bad?'rgba(231,76,60,.18)':(lc==='#boatbuilder'||lc==='#moldmaking'||lc==='#cnc'||lc==='#cncmachining'?'rgba(82,109,114,.18)':'rgba(30,48,68,.6)')};color:${bad?'#e74c3c':'#c8d8e2'}">${t}</span>`;
+    }).join('');
+    const dayStr=POSTDAYS[p.n]||'';
+    const timeStr=POSTTIMES[p.n]||'';
+    const metricVal = (p[t5Metric]||0).toLocaleString();
+    // highlight the sorted column value
+    const vCell = t5Metric==='views'  ? `<b style="color:#c9a84c">${p.views.toLocaleString()}</b>` : `<b>${p.views.toLocaleString()}</b>`;
+    const rCell = p.reach.toLocaleString();
+    const lCell = t5Metric==='likes'  ? `<b style="color:#c9a84c">${p.likes}</b>` : p.likes;
+    const cCell = p.comments;
+    const shCell = t5Metric==='shares'  ? `<b style="color:#c9a84c">${p.shares}</b>` : p.shares;
+    const svCell = t5Metric==='saves'   ? `<b style="color:#c9a84c">${p.saves}</b>` : p.saves;
+    const foCell = t5Metric==='follows' ? `<b style="color:#c9a84c">${p.follows}</b>` : p.follows;
+    body.innerHTML+=`<tr${cls}><td><b style="color:#526D72">#${p.n}</b></td>
+      <td style="white-space:nowrap">${p.date}</td>
+      <td style="font-size:.72rem;white-space:nowrap">${dayStr}</td>
+      <td style="font-size:.72rem;white-space:nowrap">${timeStr}</td>
+      <td>${p.format}</td><td style="font-size:.68rem">${p.category}</td>
+      <td style="max-width:160px;font-size:.7rem">${p.caption}${vb}</td>
+      <td style="max-width:200px">${tagsHtml}</td>
+      <td class="nr">${vCell}</td><td class="nr">${rCell}</td>
+      <td class="nr">${lCell}</td><td class="nr">${cCell}</td><td class="nr">${shCell}</td>
+      <td class="nr">${svCell}</td><td class="nr">${foCell}</td><td class="nr">${er}%</td></tr>`;
+  });
+}
+function toggleT5V(){
+  t5VOn=!t5VOn;
+  document.getElementById('t5vtog').classList.toggle('on',t5VOn);
+  buildTop5(filterPosts(currentRange));
+}
+function setT5Metric(metric,el){
+  t5Metric=metric;
+  document.querySelectorAll('[id^="t5-"]').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  buildTop5(filterPosts(currentRange));
+}
+
 // ── RENDER ALL ─────────────────────────────────────────────
 function renderAll(range){
   currentRange=range;
@@ -1227,6 +1313,7 @@ function renderAll(range){
   buildB2B(posts, b2bVOn);
   buildTopVTable(posts);
   buildAllPosts(posts);
+  buildTop5(posts);
   buildTimeDay(posts2, tdVOn);
   buildMusic(posts2);
   buildDetails(posts2);
